@@ -1,0 +1,239 @@
+Build a complete Python-based web application called SAP Sales Order Analyzer, designed to help users upload, analyze, and visualize SAP sales order data from CSV files. The application should have both frontend and backend integration, using Flask as the backend framework and HTML/CSS/JavaScript (with Bootstrap or Tailwind) for the frontend.
+
+🎯 Core Objective
+
+The app should allow users to:
+
+Upload SAP Sales Order CSV files.
+
+Automatically parse, clean, and preprocess the data using Pandas.
+
+Provide filtering, grouping, and summary statistics for analysis.
+
+Generate visualizations (using Matplotlib or Plotly) to understand sales trends.
+
+Display summary reports on screen and allow download of filtered results as CSV.
+
+Focus on automation, modularity, and maintainability of the codebase.
+
+🧠 Functional Requirements
+1. User Interface
+
+Homepage with:
+
+App title and short description.
+
+File upload form (accepts only .csv).
+
+Example test file link (optional).
+
+Dashboard page after upload:
+
+Summary statistics (Total Orders, Total Revenue, Average Order Value, Top 5 Customers).
+
+Filtering options:
+
+By Region / Sales Organization
+
+By Date Range
+
+By Material/Item
+
+By Customer
+
+Interactive visualizations:
+
+Sales over Time (Line Chart)
+
+Top Products by Revenue (Bar Chart)
+
+Regional Sales Distribution (Pie Chart)
+
+Option to download filtered dataset.
+
+2. Backend (Flask App)
+
+Routes:
+
+/ → Home page
+
+/upload → POST route to handle CSV upload
+
+/analyze → Route to process data and render dashboard
+
+/download → Download filtered results as CSV
+
+Backend logic:
+
+Use Pandas for:
+
+Reading and validating CSV.
+
+Cleaning missing or invalid data.
+
+Converting data types (dates, numeric fields, etc.).
+
+Aggregating sales by region, customer, and material.
+
+Use Matplotlib or Plotly for creating charts and saving them as static images or base64-encoded images to render in HTML.
+
+Use modular Python files:
+
+app.py – Flask routes and app initialization
+
+data_processing.py – Pandas data cleaning and analysis logic
+
+visualizations.py – Chart generation
+
+templates/ – HTML files (Jinja templates)
+
+static/ – CSS, JS, and images
+
+3. Frontend (HTML/CSS/JS)
+
+Use a clean dashboard layout with Bootstrap or Tailwind.
+
+Provide a responsive and simple design:
+
+Navbar with app title
+
+Card-based summary display
+
+Filter forms and dropdowns
+
+Embedded charts (rendered from backend)
+
+Add interactive buttons:
+
+“Upload Another File”
+
+“Download Filtered Results”
+
+“View Report Summary”
+
+4. Data Processing Logic (Sample Fields to Expect in CSV)
+
+The uploaded SAP Sales Order CSV may contain columns like:
+
+SalesOrderID
+
+CustomerName
+
+Material
+
+Region
+
+SalesOrganization
+
+OrderDate
+
+DeliveryDate
+
+OrderQuantity
+
+NetValue
+
+Currency
+
+Data processing should:
+
+Convert dates to datetime objects.
+
+Remove null/invalid rows.
+
+Compute KPIs:
+
+Total Sales Value
+
+Total Orders
+
+Top 5 Customers by Revenue
+
+Most Sold Product
+
+Average Order Value
+
+Return summarized DataFrames and visualizations to display.
+
+5. Visualizations
+
+Generate the following charts using Matplotlib or Plotly:
+
+Sales Over Time – Line chart of total sales per month.
+
+Top 5 Customers by Revenue – Horizontal bar chart.
+
+Regional Sales Distribution – Pie chart of revenue by region.
+
+(Optional) Product Category Contribution – Bar chart of sales per product.
+
+Each chart should be displayed dynamically in the dashboard page.
+
+6. Extra Features (Optional Enhancements)
+
+Store uploaded files temporarily in /uploads/ and auto-clean after analysis.
+
+Allow users to select chart types dynamically (via dropdown).
+
+Provide a “Download Report as PDF” option (using matplotlib + pdfkit or fpdf).
+
+Add a progress indicator or “Analyzing…” loader during processing.
+
+Include logging for data uploads and errors.
+
+⚙️ Tech Stack
+
+Backend: Flask (Python)
+
+Frontend: HTML5, CSS3, Bootstrap or Tailwind, JavaScript
+
+Libraries: Pandas, Matplotlib or Plotly, NumPy
+
+Database: (Optional) SQLite or PostgreSQL for storing upload history
+
+Version Control: Git
+
+Deployment Ready: The app should run with python app.py locally
+
+📁 Expected Folder Structure
+sap-sales-analyzer/
+│
+├── app.py
+├── data_processing.py
+├── visualizations.py
+├── requirements.txt
+│
+├── templates/
+│   ├── index.html
+│   ├── dashboard.html
+│
+├── static/
+│   ├── css/
+│   ├── js/
+│   ├── images/
+│
+└── uploads/
+
+📋 Example User Flow
+
+User opens the app → uploads an SAP sales CSV file.
+
+Flask reads the file → cleans and processes it using Pandas.
+
+App displays key KPIs and visual charts on the dashboard.
+
+User applies filters (Region, Date Range, etc.).
+
+Dashboard updates dynamically with filtered data and charts.
+
+User downloads the filtered dataset as CSV.
+
+✅ Deliverables
+
+Fully functional Flask web app with frontend + backend integration.
+
+Clean and modular code structure.
+
+Simple, professional UI with responsive charts.
+
+Comments in code explaining major logic blocks.

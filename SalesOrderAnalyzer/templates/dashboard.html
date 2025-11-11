@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - SAP Sales Order Analyzer</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.plot.ly/plotly-2.26.0.min.js"></script>
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-primary">
+        <div class="container-fluid">
+            <span class="navbar-brand mb-0 h1">SAP Sales Order Analyzer</span>
+            <div>
+                <a href="{{ url_for('index') }}" class="btn btn-light btn-sm">Upload New File</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid mt-4">
+        <div class="row mb-3">
+            <div class="col-12">
+                <div class="alert alert-info d-flex justify-content-between align-items-center">
+                    <span><strong>File:</strong> {{ filename }} | <strong>Records:</strong> {{ record_count }}</span>
+                    <a href="{{ url_for('download') }}" class="btn btn-success btn-sm">Download Filtered Results</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card kpi-card">
+                    <div class="card-body">
+                        <h6 class="text-muted">Total Orders</h6>
+                        <h2 class="mb-0">{{ "{:,}".format(kpis.total_orders) }}</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card kpi-card">
+                    <div class="card-body">
+                        <h6 class="text-muted">Total Revenue</h6>
+                        <h2 class="mb-0">${{ "{:,.2f}".format(kpis.total_revenue) }}</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card kpi-card">
+                    <div class="card-body">
+                        <h6 class="text-muted">Average Order Value</h6>
+                        <h2 class="mb-0">${{ "{:,.2f}".format(kpis.average_order_value) }}</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card kpi-card">
+                    <div class="card-body">
+                        <h6 class="text-muted">Most Sold Product</h6>
+                        <h2 class="mb-0 text-truncate" title="{{ kpis.most_sold_product }}">{{ kpis.most_sold_product }}</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0">Filters</h5>
+                    </div>
+                    <div class="card-body">
+                        <form action="{{ url_for('analyze') }}" method="GET" id="filterForm">
+                            <div class="row g-3">
+                                <div class="col-md-2">
+                                    <label class="form-label">Region</label>
+                                    <select class="form-select" name="region">
+                                        <option value="All" {% if selected_filters.region == 'All' %}selected{% endif %}>All</option>
+                                        {% for region in filter_options.regions %}
+                                        <option value="{{ region }}" {% if selected_filters.region == region %}selected{% endif %}>{{ region }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Sales Organization</label>
+                                    <select class="form-select" name="sales_org">
+                                        <option value="All" {% if selected_filters.sales_org == 'All' %}selected{% endif %}>All</option>
+                                        {% for org in filter_options.sales_orgs %}
+                                        <option value="{{ org }}" {% if selected_filters.sales_org == org %}selected{% endif %}>{{ org }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Customer</label>
+                                    <select class="form-select" name="customer">
+                                        <option value="All" {% if selected_filters.customer == 'All' %}selected{% endif %}>All</option>
+                                        {% for customer in filter_options.customers %}
+                                        <option value="{{ customer }}" {% if selected_filters.customer == customer %}selected{% endif %}>{{ customer }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Material</label>
+                                    <select class="form-select" name="material">
+                                        <option value="All" {% if selected_filters.material == 'All' %}selected{% endif %}>All</option>
+                                        {% for material in filter_options.materials %}
+                                        <option value="{{ material }}" {% if selected_filters.material == material %}selected{% endif %}>{{ material }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-md-1">
+                                    <label class="form-label">Start Date</label>
+                                    <input type="date" class="form-control" name="start_date" value="{{ selected_filters.start_date }}" min="{{ filter_options.min_date }}" max="{{ filter_options.max_date }}">
+                                </div>
+                                <div class="col-md-1">
+                                    <label class="form-label">End Date</label>
+                                    <input type="date" class="form-control" name="end_date" value="{{ selected_filters.end_date }}" min="{{ filter_options.min_date }}" max="{{ filter_options.max_date }}">
+                                </div>
+                                <div class="col-md-1 d-flex align-items-end">
+                                    <button type="submit" class="btn btn-primary w-100">Apply</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <div id="chart1"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <div id="chart2"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <div id="chart3"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0">Top 5 Customers by Revenue</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-group list-group-flush">
+                            {% for customer, revenue in kpis.top_customers.items() %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                {{ customer }}
+                                <span class="badge bg-primary rounded-pill">${{ "{:,.2f}".format(revenue) }}</span>
+                            </li>
+                            {% else %}
+                            <li class="list-group-item">No data available</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        var chart1Data = {{ chart1|safe }};
+        var chart2Data = {{ chart2|safe }};
+        var chart3Data = {{ chart3|safe }};
+
+        Plotly.newPlot('chart1', chart1Data.data, chart1Data.layout, {responsive: true});
+        Plotly.newPlot('chart2', chart2Data.data, chart2Data.layout, {responsive: true});
+        Plotly.newPlot('chart3', chart3Data.data, chart3Data.layout, {responsive: true});
+    </script>
+</body>
+</html>
